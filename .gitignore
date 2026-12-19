@@ -1,0 +1,17 @@
+*.iso
+*.bin
+*.cue
+*.chd
+*.zip
+*.7z
+*.rar
+*.log
+*.mec
+*.nvm
+*.ps2
+*.p2s
+*.pyc
+__pycache__/
+.venv/
+work/
+/LOCALIZATION_GUIDE.md
