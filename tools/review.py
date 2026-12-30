@@ -4,7 +4,7 @@ import collections
 import re
 import struct
 
-from build import source, rows, WORK, choice_offsets
+from build import source, rows, WORK, choice_offsets, LEGEND
 from pathlib import Path
 from disc import extract
 
@@ -34,8 +34,9 @@ def main():
     mapping = collections.defaultdict(list)
     for i,n,text in rows('dialogue.tsv'):
         mapping[i].append((n,text))
+    quoted = re.compile(rb'"(@\d{3})?(' + re.escape(LEGEND) + rb'|[^"\0]*)"')
     for start,size,name in entries:
-        for m in re.finditer(rb'"(@\d{3})?([^"\0]*)"',volume[start:start+size]):
+        for m in quoted.finditer(volume[start:start+size]):
             i = start+m.start(2)
             if i not in mapping:
                 continue

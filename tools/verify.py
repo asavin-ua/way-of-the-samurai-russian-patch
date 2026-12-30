@@ -395,6 +395,24 @@ def verify_labels(before, after):
     print(f'Проверено ресурсов меню: {len(used)}')
 
 
+def verify_legend(original, volume):
+    # Считаем вхождения по оригиналу, независимо от группировки адресов в TSV.
+    prefix = b'$CAC 9,0,"'
+    suffix = b'",#SAYSPEED2,1,1;'
+    command = prefix + build.LEGEND + suffix
+    positions = [m.start() + len(prefix) for m in re.finditer(re.escape(command), original)]
+    if len(positions) != 26:
+        raise ValueError('Не найдены все копии рассказа Тоёко о названии клана')
+    lines = {i: (size, text) for i, size, text in build.rows('dialogue.tsv')}
+    for i in positions:
+        size, text = lines[i]
+        body = volume[i:i+size]
+        if (size != len(build.LEGEND) or b'"' in body or
+                volume[i-len(prefix):i] != prefix or volume[i+size:i+size+len(suffix)] != suffix or
+                [s.rstrip(b' ') for s in body.split(b'\\n')] != build.encode(text).split(b'\\n')):
+            raise ValueError(f'Нарушена команда рассказа Тоёко по адресу {i:x}')
+
+
 def verify(original, translated):
     old = build.source(original)
     binary, cue = build.input_pair(translated)
@@ -436,6 +454,7 @@ def verify(original, translated):
     volume = files[disc.VOLUME]
     verify_casualty_list(volume)
     original_volume = disc.extract(old,94218,len(volume))
+    verify_legend(original_volume, volume)
     verify_labels(original_volume, volume)
     verify_moves(original_elf, files[disc.ELF], original_volume, volume)
     verify_messages(files[disc.ELF])

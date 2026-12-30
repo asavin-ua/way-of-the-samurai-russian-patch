@@ -18,6 +18,10 @@ SOURCES = ROOT/'sources'
 CONFIG = json.loads((ROOT/'project.json').read_text('utf8'))
 WORK = ROOT/'work'
 
+# В рассказе Тоёко внутренняя пара кавычек не экранирована в оригинале.
+# Вся фраза до запятой перед #SAYSPEED2 — один аргумент команды $CAC.
+LEGEND = rb'It comes from "aka dama(red ball)"\nin some legend.'
+
 
 def digest(data):
     return hashlib.sha256(data).digest()
@@ -171,7 +175,8 @@ def scripts(volume):
         new = fit_dialogue(orig, text, n, i)
         if not (0x5ca9000 <= i < 0x6402000 and
                 (volume[i-1]==34 or re.fullmatch(rb'"@\d{3}',volume[i-5:i])) and
-                volume[i+n]==34 and b'"' not in orig+new and len(new)==n and
+                volume[i+n]==34 and (b'"' not in orig or orig==LEGEND) and
+                b'"' not in new and len(new)==n and
                 b'\\' not in new.replace(b'\\n',b'') and tokens(orig)==tokens(new)
                 and re.findall(rb'\d+', orig)==re.findall(rb'\d+', new)):
             raise ValueError(f'VOLUME {i:x} ({n}): {text} / {orig!r}')

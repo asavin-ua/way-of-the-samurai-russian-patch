@@ -79,10 +79,32 @@ def test_choices():
             raise AssertionError(f'Пунктуация в строке {i:x}')
 
 
+def test_dialogue_context():
+    lines = {i: text for i, _, text in build.rows('dialogue.tsv')}
+    # Один английский вопрос в усадьбе адресован двум разным персонажам.
+    murasaki = (0x5cdb222, 0x5cdb3ab, 0x5cdb506, 0x5cdb634)
+    tesshin = (0x5cdb280, 0x5cdb2f6, 0x5cdb76a, 0x5cdb7e0, 0x5cdb9eb, 0x5cdbbb0, 0x5cdbc26)
+    for addresses, expected in (
+        (murasaki, 'Вы здесь главная?'),
+        (tesshin, 'Ты главный?'),
+        ((0x5cb654b, 0x5cb6918, 0x5cb6a6f), 'Ты не ранена?'),
+        ((0x5cb6572, 0x5cb693f), 'Ты в порядке?'),
+        ((0x5cdf9c1,), r'Я давно ждала\nтакого, как ты.'),
+        ((0x5d1cd63,), '...Ты милая'),
+        ((0x5f0fb5a,), 'Останови его сама'),
+        ((0x6091753,), r'Я не сдался.\nЭто ещё не конец!'),
+        ((0x60941f4,), r'Хм!\nЯ так и знала!'),
+    ):
+        for address in addresses:
+            if lines[address] != expected:
+                raise AssertionError(f'Проверьте род и адресата реплики {address:x}')
+
+
 def test(original):
     test_button_names()
     test_keyboard_and_sim()
     test_choices()
+    test_dialogue_context()
     test_dialogue_layout()
     binary, cue = build.input_pair(original)
     with tempfile.TemporaryDirectory(dir=build.ROOT) as folder:
