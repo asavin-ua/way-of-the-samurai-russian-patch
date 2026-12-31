@@ -45,6 +45,21 @@ def verify_messages(elf):
     print(f'Проверено сообщений карты памяти: {len(addresses)}')
 
 
+def verify_loading_label(elf, slots, volume):
+    label = elf[0x118578:elf.index(0, 0x118578)]
+    if label != build.encode('Загрузка'):
+        raise ValueError('Изменилась надпись на экране загрузки')
+    width = 1.5 * (sum(volume[font.FNT+slots[c]+6]+2 for c in label) - 2)
+    for address in (0x14d11c, 0x14d258):
+        words = struct.unpack_from('<11I', elf, address - ps2_text.BASE)
+        if (words[:4] != (0x3c023fc0, 0x44826000, 0x3c050022, 0x24a584f8)
+                or words[4] != 0x24060000 + 0x8000 - width*8
+                or words[6] != 0x24070000 + 0x7cc0 - 13*4
+                or words[10] != 0x0c0521fc):
+            raise ValueError(f'Неверный масштаб или положение «Загрузка» по адресу {address:#x}')
+    print(f'«Загрузка» в обоих вызовах: масштаб 1,5×, ширина {width} пикс.')
+
+
 def verify_weapon_labels(elf, slots, volume):
     # В паузе между началами Attribs и (+/-) 92 пикселя, при выборе меча 111.
     for ptr, room in ((0x10f774, 111), (0x111464, 92)):
@@ -176,6 +191,7 @@ def verify_font(original, volume, elf):
     verify_keyboard(elf, slots)
     verify_player_name(elf, volume)
     verify_tutorial_bubbles(volume, slots)
+    verify_loading_label(elf, slots, volume)
     verify_weapon_labels(elf, slots, volume)
     # 15 знаков должны помещаться даже в имени из самых широких букв.
     limit = max(original[font.FNT+stock[c]+6] for c in range(ord('A'),ord('Z')+1))

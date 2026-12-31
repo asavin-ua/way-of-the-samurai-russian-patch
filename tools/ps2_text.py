@@ -69,6 +69,13 @@ def replace_words(elf, address, expected, words):
 
 def install(elf):
     install_keyboard(elf)
+    # Оба вызова 0x1487F0 для «Загрузка». Ширина без конечного интервала
+    # 73 пикселя, центр по высоте на строке 13 маски. Единицы X и Y
+    # у движка разные (16 и 8 соответственно).
+    for address in (0x14d11c, 0x14d258):
+        replace_words(elf, address, (0x3c023f80,), (0x3c023fc0,))  # f12 = 1.5
+        replace_words(elf, address+0x10, (0x24067ce0,), (0x24067c94,))
+        replace_words(elf, address+0x18, (0x24077cc0,), (0x24077c8c,))
     # Подпись «Жизнь» стала шире на 24 пикселя. Поднимаем её на 2 пикселя,
     # сдвигаем текущее значение, дробную черту и максимум на 24 пикселя.
     replace_words(elf, BASE+0xd91c0, (0x34078220,), (0x34078200,))
